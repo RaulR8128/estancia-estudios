@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>¿Llegas a tiempo? Estancia por estudios en España</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef2f1;
+        --surface: #ffffff;
+        --surface-2: #e3ebe8;
+        --ink: #10201c;
+        --muted: #4c5f5a;
+        --line: #c9d6d1;
+        --brand: #0b5d4e;
+        --brand-ink: #ffffff;
+        --accent: #e8a33d;
+        --ok: #157347;
+        --ok-bg: #e2f2e7;
+        --warn: #9a6206;
+        --warn-bg: #fbf0d7;
+        --bad: #b3261e;
+        --bad-bg: #fbe7e5;
+        --shadow: 0 10px 30px rgba(16, 32, 28, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1512;
+          --surface: #16211d;
+          --surface-2: #1e2c27;
+          --ink: #e8f0ed;
+          --muted: #a7bab3;
+          --line: #2c3f39;
+          --brand: #2ea88c;
+          --brand-ink: #06231c;
+          --accent: #f0b45c;
+          --ok: #5fce8f;
+          --ok-bg: #14301f;
+          --warn: #f2c14e;
+          --warn-bg: #3a2d10;
+          --bad: #ff8a80;
+          --bad-bg: #3d1a17;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      header h1 {
+        font-family: "Archivo Narrow", "Archivo", sans-serif;
+        font-size: clamp(2rem, 8vw, 3rem);
+        line-height: 1.02;
+        margin: 6px 0 8px;
+        letter-spacing: -.01em;
+      }
+      header h1 .hl { color: var(--brand); }
+      header p { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 34em; }
+      section { margin-top: 26px; }
+      h2 {
+        font-size: .82rem;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        color: var(--muted);
+        margin: 0 0 10px;
+        font-weight: 700;
+      }
+
+      .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .case button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        text-align: left;
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .case .num {
+        display: inline-grid; place-items: center;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--surface-2); color: var(--brand);
+        font-weight: 800; font-size: .85rem; margin-bottom: 6px;
+      }
+      .case .t { display: block; font-weight: 700; font-size: .98rem; }
+      .case .d { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+      .case button[aria-pressed="true"] { border-color: var(--brand); background: var(--surface-2); }
+      .case button[aria-pressed="true"] .num { background: var(--brand); color: var(--brand-ink); }
+      .case button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .case.wide { grid-column: 1 / -1; }
+      @media (max-width: 480px) { .cases { grid-template-columns: 1fr; } .case.wide { grid-column: auto; } }
+
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      .fields.one { grid-template-columns: 1fr; }
+      @media (max-width: 480px) { .fields { grid-template-columns: 1fr; } }
+      .field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .95rem; }
+      .field .hint { color: var(--muted); font-weight: 500; font-size: .85rem; }
+      .field input[type="date"] {
+        width: 100%;
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .field input[type="date"]:focus { outline: none; border-color: var(--brand); }
+
+      .result {
+        background: var(--surface);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        margin-top: 26px;
+      }
+      .verdict {
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 700;
+        font-size: 1.02rem;
+        margin-bottom: 18px;
+        display: none;
+      }
+      .verdict.show { display: block; }
+      .verdict.ok { background: var(--ok-bg); color: var(--ok); }
+      .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+      .verdict .why { display: block; font-weight: 500; font-size: .92rem; margin-top: 4px; color: var(--ink); }
+
+      .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 480px) { .counters { grid-template-columns: 1fr; } }
+      .counter {
+        border-radius: 14px;
+        padding: 16px;
+        border: 2px solid var(--line);
+      }
+      .counter .big {
+        font-family: "Archivo Narrow", "Archivo", sans-serif;
+        font-size: 3.4rem;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .counter .big small { font-size: 1.1rem; font-weight: 600; }
+      .counter .what { font-weight: 700; margin-top: 6px; }
+      .counter .when { color: var(--muted); font-size: .92rem; }
+      .counter .when strong { color: var(--ink); }
+      .counter.ok { background: var(--ok-bg); border-color: var(--ok); }
+      .counter.ok .big { color: var(--ok); }
+      .counter.warn { background: var(--warn-bg); border-color: var(--warn); }
+      .counter.warn .big { color: var(--warn); }
+      .counter.bad { background: var(--bad-bg); border-color: var(--bad); }
+      .counter.bad .big { color: var(--bad); }
+      .counter .tag {
+        display: inline-block;
+        font-size: .78rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: .08em;
+        margin-bottom: 8px;
+      }
+      .counter.ok .tag { color: var(--ok); }
+      .counter.warn .tag { color: var(--warn); }
+      .counter.bad .tag { color: var(--bad); }
+
+      .classes {
+        margin-top: 16px;
+        background: var(--surface-2);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .classes .what { font-weight: 700; }
+      .classes .range {
+        font-family: "Archivo Narrow", "Archivo", sans-serif;
+        font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+        font-weight: 700;
+        line-height: 1.2;
+        margin-top: 4px;
+      }
+      .classes .range .arrow { color: var(--brand); }
+      .classes .note { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+      .classes.impossible { background: var(--bad-bg); border: 2px solid var(--bad); }
+      .classes.impossible .what { color: var(--bad); font-size: 1.05rem; }
+      .classes.impossible p { margin: 8px 0 0; }
+      .classes.impossible p:first-of-type { margin-top: 6px; }
+
+      .timeline { margin-top: 22px; }
+      .tl-track {
+        position: relative;
+        height: 10px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        margin: 26px 6px 8px;
+      }
+      .tl-fill {
+        position: absolute; top: 0; bottom: 0; left: 0;
+        border-radius: 99px;
+        background: var(--brand);
+      }
+      .tl-dot {
+        position: absolute; top: 50%;
+        width: 16px; height: 16px; border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--surface);
+        border: 4px solid var(--brand);
+      }
+      .tl-dot.deadline { border-color: var(--bad); }
+      .tl-dot.today { border-color: var(--accent); width: 14px; height: 14px; }
+      .tl-labels { position: relative; height: 52px; margin: 0 6px; }
+      .tl-lab {
+        position: absolute; transform: translateX(-50%);
+        text-align: center; font-size: .72rem; line-height: 1.25;
+        color: var(--muted); width: 96px;
+      }
+      .tl-lab strong { display: block; color: var(--ink); font-size: .78rem; }
+      .tl-lab.first { transform: none; text-align: left; }
+      .tl-lab.last { transform: translateX(-100%); text-align: right; }
+
+      .actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn {
+        font: inherit; font-weight: 700;
+        border-radius: 12px; border: 2px solid var(--brand);
+        background: var(--brand); color: var(--brand-ink);
+        padding: 10px 18px; cursor: pointer;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.ghost { background: transparent; color: var(--brand); }
+      .copied { align-self: center; color: var(--ok); font-weight: 700; font-size: .92rem; }
+
+      .notes { margin-top: 26px; }
+      .notes ul { margin: 0; padding-left: 1.15em; color: var(--muted); }
+      .notes li { margin: 6px 0; }
+      .notes strong { color: var(--ink); }
+
+      footer {
+        margin-top: 30px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        color: var(--muted);
+        font-size: .88rem;
+      }
+      footer a { color: var(--brand); font-weight: 600; }
+      footer p { margin: 8px 0; }
+      .empty { color: var(--muted); font-weight: 600; text-align: center; padding: 10px 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>¿Llegas <span class="hl">a tiempo</span>?</h1>
+        <p>Estancia por estudios en España solicitada desde España como turista. Elige tu caso, pon tu fecha y mira tu fecha límite. Sin registro: el cálculo se hace en tu teléfono y no se guarda nada.</p>
+      </header>
+
+      <section aria-labelledby="h-caso">
+        <h2 id="h-caso">1 · Tu caso</h2>
+        <div class="cases" id="cases">
+          <div class="case">
+            <button type="button" class="case-btn" data-caso="1" aria-pressed="true"><span class="num">1</span><span class="t">Ya entré a España</span><span class="d">Solo tengo mi fecha de entrada</span></button>
+          </div>
+          <div class="case">
+            <button type="button" class="case-btn" data-caso="2" aria-pressed="false"><span class="num">2</span><span class="t">Aún no entro</span><span class="d">Solo tengo mi fecha tentativa de viaje</span></button>
+          </div>
+          <div class="case">
+            <button type="button" class="case-btn" data-caso="3" aria-pressed="false"><span class="num">3</span><span class="t">Aún no entro, ya tengo inicio de clases</span><span class="d">Fecha tentativa de viaje + inicio de clases</span></button>
+          </div>
+          <div class="case">
+            <button type="button" class="case-btn" data-caso="4" aria-pressed="false"><span class="num">4</span><span class="t">Ya entré y ya tengo inicio de clases</span><span class="d">Fecha de entrada + inicio de clases</span></button>
+          </div>
+          <div class="case wide">
+            <button type="button" class="case-btn" data-caso="5" aria-pressed="false"><span class="num">5</span><span class="t">No tengo ninguna fecha</span><span class="d">Muéstrame el rango estimado si entrara hoy</span></button>
+          </div>
+        </div>
+
+        <div class="fields" id="fields">
+          <div class="field" id="field-entrada">
+            <label for="entrada" id="entrada-label">Fecha de entrada a España</label>
+            <input type="date" id="entrada" />
+          </div>
+          <div class="field" id="field-clases" hidden>
+            <label for="clases">Inicio de clases</label>
+            <input type="date" id="clases" />
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-resultado">
+        <h2 id="h-resultado">2 · Tu resultado</h2>
+        <div class="result" id="result" aria-live="polite"></div>
+      </section>
+
+      <section class="notes" aria-labelledby="h-notas">
+        <h2 id="h-notas">Antes de ilusionarte, ten claro esto</h2>
+        <ul>
+          <li><strong>Solo estudios superiores.</strong> Desde España como turista solo vale para grado, máster, FP de grado superior y similares. FP medio, bachillerato, voluntariado o curso de español: eso va por visado en el consulado de tu país.</li>
+          <li><strong>Presentar a tiempo te mantiene legal</strong> hasta que resuelvan (plazo de resolución: 2 meses; si no responden, se entiende denegado).</li>
+          <li><strong>Hay una excepción</strong> a los 2 meses si el calendario de matrícula lo impide y se justifica (admisión tardía, lista de espera, beca tardía). No la des por segura.</li>
+          <li>El cálculo supone <strong>90 días de turismo sin días Schengen previos</strong> en los últimos 180. Si ya estuviste en Europa, tu margen es menor. Presenta con días de sobra, no el último día.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p><strong>Orientativo, no asesoría legal.</strong> Esta herramienta resume plazos del Reglamento de Extranjería (Real Decreto 1155/2024, vigente desde el 20 de mayo de 2025) y no garantiza que te concedan nada. Antes de decidir, verifica tu caso en las fuentes oficiales o con un profesional colegiado. Última revisión de la normativa: 30 de diciembre de 2026.</p>
+        <p>Fuentes oficiales:
+          <a href="https://inclusion.gob.es/web/migraciones/w/estancia-por-estudios" target="_blank" rel="noopener">Ministerio de Inclusión — Estancia por estudios</a> ·
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099" target="_blank" rel="noopener">BOE — RD 1155/2024</a>
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var entradaEl = document.getElementById("entrada");
+        var clasesEl = document.getElementById("clases");
+        var fieldEntrada = document.getElementById("field-entrada");
+        var fieldClases = document.getElementById("field-clases");
+        var entradaLabel = document.getElementById("entrada-label");
+        var fieldsEl = document.getElementById("fields");
+        var resultEl = document.getElementById("result");
+
+        function today() {
+          var n = new Date();
+          return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        }
+        function parseDate(v) {
+          if (!v) return null;
+          var p = v.split("-");
+          if (p.length !== 3) return null;
+          var d = new Date(+p[0], +p[1] - 1, +p[2]);
+          return isNaN(d.getTime()) ? null : d;
+        }
+        function toISO(d) {
+          function pad(x) { return (x < 10 ? "0" : "") + x; }
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        }
+        function addDays(d, n) {
+          var r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          r.setDate(r.getDate() + n);
+          return r;
+        }
+        function addMonths(d, n) {
+          var r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+          var last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+          r.setDate(Math.min(d.getDate(), last));
+          return r;
+        }
+        function diffDays(a, b) { // b - a, en días
+          var ms = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+                   Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+          return Math.round(ms / 86400000);
+        }
+        function fmt(d) {
+          return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+        }
+        function fmtShort(d) {
+          return d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        var casoActual = 1;
+        function caso() { return casoActual; }
+
+        function syncFields() {
+          var c = caso();
+          var conClases = (c === 3 || c === 4);
+          fieldClases.hidden = !conClases;
+          fieldEntrada.hidden = (c === 5);
+          fieldsEl.classList.toggle("one", !conClases);
+          entradaLabel.textContent = (c === 2 || c === 3)
+            ? "Fecha tentativa de viaje a España"
+            : "Fecha de entrada a España";
+        }
+
+        function urgencyTramite(days) {
+          if (days < 0) return { cls: "bad", tag: "Plazo vencido" };
+          if (days <= 6) return { cls: "bad", tag: "Urgente" };
+          if (days <= 14) return { cls: "warn", tag: "Poco margen" };
+          return { cls: "ok", tag: "Con margen" };
+        }
+        function urgencyTurismo(days) {
+          if (days < 0) return { cls: "bad", tag: "Turismo vencido" };
+          if (days <= 14) return { cls: "bad", tag: "Casi sin días" };
+          if (days <= 45) return { cls: "warn", tag: "Va corriendo" };
+          return { cls: "ok", tag: "Con margen" };
+        }
+
+        function counterHTML(u, days, what, whenHTML) {
+          var big, sub;
+          if (days >= 0) {
+            big = days;
+            sub = days === 1 ? "día" : "días";
+          } else {
+            big = Math.abs(days);
+            sub = (Math.abs(days) === 1 ? "día" : "días") + " de retraso";
+          }
+          return '<div class="counter ' + u.cls + '">' +
+            '<span class="tag">● ' + esc(u.tag) + '</span>' +
+            '<div class="big">' + big + ' <small>' + esc(sub) + '</small></div>' +
+            '<div class="what">' + esc(what) + '</div>' +
+            '<div class="when">' + whenHTML + '</div>' +
+            '</div>';
+        }
+
+        function timelineHTML(entrada, limite, fin, hoy) {
+          var start = entrada < hoy ? entrada : hoy;
+          var end = fin;
+          var span = Math.max(diffDays(start, end), 1);
+          function pct(d) {
+            var p = (diffDays(start, d) / span) * 100;
+            return Math.max(0, Math.min(100, p));
+          }
+          var pEntrada = pct(entrada), pLimite = pct(limite), pHoy = pct(hoy);
+          var hoyDentro = hoy > entrada && hoy < fin;
+          var html = '<div class="timeline" aria-hidden="true"><div class="tl-track">' +
+            '<div class="tl-fill" style="width:' + pHoy + '%"></div>' +
+            '<span class="tl-dot" style="left:' + pEntrada + '%"></span>' +
+            '<span class="tl-dot deadline" style="left:' + pLimite + '%"></span>' +
+            (hoyDentro ? '<span class="tl-dot today" style="left:' + pHoy + '%"></span>' : '') +
+            '<span class="tl-dot" style="left:100%"></span>' +
+            '</div><div class="tl-labels">' +
+            '<span class="tl-lab first" style="left:0"><strong>Entrada</strong>' + esc(fmtShort(entrada)) + '</span>' +
+            '<span class="tl-lab" style="left:' + pLimite + '%"><strong>Último día para solicitar</strong>' + esc(fmtShort(limite)) + '</span>' +
+            '<span class="tl-lab last" style="left:100%"><strong>Fin del turismo</strong>' + esc(fmtShort(fin)) + '</span>' +
+            '</div></div>';
+          return html;
+        }
+
+        var lastSummary = "";
+
+        function render() {
+          syncFields();
+          var c = caso();
+          var hoy = today();
+          var entrada, clases = null;
+
+          if (c === 5) {
+            entrada = hoy;
+          } else {
+            entrada = parseDate(entradaEl.value);
+            if (!entrada) {
+              resultEl.innerHTML = '<p class="empty">Pon tu fecha y aquí verás tu fecha límite al instante.</p>';
+              lastSummary = "";
+              return;
+            }
+          }
+          if (c === 3 || c === 4) {
+            clases = parseDate(clasesEl.value);
+            if (!clases) {
+              resultEl.innerHTML = '<p class="empty">Pon también la fecha de inicio de clases para comprobar si encaja.</p>';
+              lastSummary = "";
+              return;
+            }
+          }
+
+          // Reglas (RD 1155/2024): 90 días de turismo contando el día de entrada;
+          // solicitar ≥2 meses antes del fin legal y ≥2 meses antes de clases;
+          // la autorización surte efecto 1 mes antes de clases y hay que estar legal entonces.
+          var fin = addDays(entrada, 89);
+          var limitePorTurismo = addMonths(fin, -2);
+          var primeraPresentacion = entrada > hoy ? entrada : hoy;
+          var clasesDesde = addMonths(primeraPresentacion, 2);
+          var clasesHasta = addMonths(fin, 1);
+
+          // Si el plazo para solicitar ya venció, o el rango de clases queda
+          // vacío/invertido (inicio mínimo posterior al máximo), no hay rango
+          // válido que mostrar: se explica que ya no se puede desde España.
+          var plazoVencido = limitePorTurismo < primeraPresentacion;
+          var rangoVacio = clasesDesde > clasesHasta;
+          var imposible = plazoVencido || rangoVacio;
+          var diasDesdeLimite = diffDays(limitePorTurismo, hoy);
+          var diasDesdeFin = diffDays(fin, hoy);
+          function haceDias(n) {
+            return n === 1 ? "hace 1 día" : "hace " + n + " días";
+          }
+
+          var limite = limitePorTurismo;
+          var verdict = "";
+
+          if (clases) {
+            var limitePorClases = addMonths(clases, -2);
+            if (limitePorClases < limite) limite = limitePorClases;
+
+            var problemas = [];
+            if (clases > clasesHasta) {
+              problemas.push("Empiezan demasiado tarde: la autorización surte efecto 1 mes antes de clases (" +
+                fmt(addMonths(clases, -1)) + ") y para entonces tu turismo ya habría vencido (" + fmt(fin) +
+                "). Quedarías un tiempo sin cobertura legal.");
+            }
+            if (clases < clasesDesde) {
+              problemas.push("Empiezan demasiado pronto: hay que solicitar 2 meses antes de clases, y lo antes que podrías presentar es el " +
+                fmt(primeraPresentacion) + ", así que las clases deberían empezar el " + fmt(clasesDesde) + " o después.");
+            }
+            if (limite < primeraPresentacion && clases <= clasesHasta && clases >= clasesDesde) {
+              problemas.push("La fecha límite para solicitar (" + fmt(limite) + ") ya pasó o no te da tiempo a presentar.");
+            }
+            if (problemas.length === 0) {
+              verdict = '<div class="verdict ok show">✓ Tu fecha de clases encaja.' +
+                '<span class="why">Solicita como muy tarde el <strong>' + esc(fmt(limite)) + '</strong> y estarás dentro de la doble regla de los 2 meses.</span></div>';
+            } else {
+              verdict = '<div class="verdict bad show">✗ Esa fecha de clases no encaja.' +
+                problemas.map(function (p) { return '<span class="why">' + esc(p) + '</span>'; }).join("") +
+                '<span class="why">El rango correcto de inicio de clases para tu caso está abajo.</span></div>';
+            }
+          }
+
+          if (clases && imposible) {
+            verdict = '<div class="verdict bad show">✗ Con esa fecha de entrada ya no llegas a tiempo, aunque cambies la fecha de clases.' +
+              '<span class="why">' + (plazoVencido
+                ? 'El plazo para solicitar desde España venció el <strong>' + esc(fmt(limitePorTurismo)) + '</strong> (' + esc(haceDias(diasDesdeLimite)) + ').'
+                : 'No queda una ventana válida de inicio de clases para esa entrada.') +
+              ' Abajo está la alternativa.</span></div>';
+          }
+
+          var diasTramite = diffDays(hoy, limite);
+          var diasTurismo = diffDays(hoy, fin);
+          var uT = urgencyTramite(diasTramite);
+          var uV = urgencyTurismo(diasTurismo);
+
+          var intro = "";
+          if (c === 5) {
+            intro = '<p style="margin:0 0 16px;color:var(--muted)">Estimación <strong style="color:var(--ink)">si entraras hoy, ' +
+              esc(fmt(hoy)) + '</strong>. Si entras más tarde, todas las fechas se mueven contigo.</p>';
+          } else if ((c === 2 || c === 3) && entrada > hoy) {
+            intro = '<p style="margin:0 0 16px;color:var(--muted)">Contando desde hoy hasta tu viaje del <strong style="color:var(--ink)">' +
+              esc(fmt(entrada)) + '</strong> y después como turista.</p>';
+          }
+
+          var clasesHTML;
+          if (imposible) {
+            var turismoTexto = diasDesdeFin > 0
+              ? 'tu estancia legal como turista terminó el <strong>' + esc(fmt(fin)) + '</strong> (' + esc(haceDias(diasDesdeFin)) + ')'
+              : diasDesdeFin === 0
+                ? 'tu estancia legal como turista termina hoy, <strong>' + esc(fmt(fin)) + '</strong>'
+                : 'tu estancia legal como turista termina el <strong>' + esc(fmt(fin)) + '</strong>';
+            var extraHTML = "";
+            if (c === 2 || c === 3) {
+              extraHTML = '<p>Si todavía no has entrado a España, prueba con una fecha de viaje futura: el plazo se recalcula desde tu entrada real.</p>';
+            } else if (diasDesdeFin <= 0) {
+              extraHTML = '<p>La única excepción es la del calendario de matrícula explicada abajo; no la des por segura.</p>';
+            }
+            clasesHTML = '<div class="classes impossible">' +
+              '<div class="what">Ya no es posible solicitarla desde España con esa fecha de entrada</div>' +
+              '<p>' + (plazoVencido
+                ? 'Con esa fecha de entrada, el último día para introducir la solicitud fue el <strong>' + esc(fmt(limitePorTurismo)) + '</strong>, ' + esc(haceDias(diasDesdeLimite)) + ', y ' + turismoTexto + '. Por eso ya no hay un rango válido de inicio de clases para esta entrada.'
+                : 'Con esa fecha de entrada ya no queda una ventana válida de inicio de clases, y ' + turismoTexto + '.') + '</p>' +
+              '<p>La vía sería solicitar el <strong>visado de estudios desde tu país de origen</strong> u otra vía legal que encaje con tu caso. Antes de decidir, consúltalo con un <strong>abogado de extranjería</strong> colegiado.</p>' +
+              extraHTML +
+              '</div>';
+          } else {
+            clasesHTML = '<div class="classes">' +
+              '<div class="what">' + (clases ? "Rango correcto de inicio de clases" : "Tus clases deben empezar entre") + '</div>' +
+              '<div class="range">' + esc(fmt(clasesDesde)) + ' <span class="arrow">→</span> ' + esc(fmt(clasesHasta)) + '</div>' +
+              '<div class="note">Antes de la primera fecha no daría tiempo a solicitar con 2 meses de antelación; después de la última, la autorización empezaría cuando tu turismo ya venció.</div>' +
+              '</div>';
+          }
+
+          var html = intro + verdict +
+            '<div class="counters">' +
+            counterHTML(uT, diasTramite, "para realizar el trámite",
+              'Último día para introducir la solicitud: <strong>' + esc(fmt(limite)) + '</strong>') +
+            counterHTML(uV, diasTurismo, "para que termine tu estancia de turismo",
+              'Tu estancia legal como turista termina el <strong>' + esc(fmt(fin)) + '</strong>') +
+            '</div>' +
+            clasesHTML +
+            timelineHTML(entrada, limite, fin, hoy) +
+            '<div class="actions">' +
+            '<button type="button" class="btn" id="copyBtn">Copiar resumen</button>' +
+            '<span class="copied" id="copiedMsg" hidden>✓ Copiado</span>' +
+            '</div>';
+
+          resultEl.innerHTML = html;
+
+          var resumenClases = imposible
+            ? "Ya no es posible solicitarla desde España con esa fecha de entrada: " +
+              (plazoVencido
+                ? "el último día para solicitar fue el " + fmt(limitePorTurismo) + " (" + haceDias(diasDesdeLimite) + ") y "
+                : "no queda una ventana válida de inicio de clases y ") +
+              (diasDesdeFin > 0
+                ? "el turismo terminó el " + fmt(fin) + ". "
+                : diasDesdeFin === 0
+                  ? "el turismo termina hoy, " + fmt(fin) + ". "
+                  : "el turismo termina el " + fmt(fin) + ". ") +
+              "La vía sería el visado de estudios desde el país de origen u otra vía legal; consultar un abogado de extranjería.\n"
+            : "Rango correcto de inicio de clases: " + fmt(clasesDesde) + " → " + fmt(clasesHasta) + "\n";
+
+          lastSummary =
+            "Estancia por estudios en España — mi cálculo\n" +
+            "Entrada a España: " + fmt(entrada) + "\n" +
+            "Último día para introducir la solicitud: " + fmt(limite) +
+            " (" + (diasTramite >= 0 ? "quedan " + diasTramite + " días" : "venció hace " + Math.abs(diasTramite) + " días") + ")\n" +
+            "Fin de la estancia de turismo: " + fmt(fin) +
+            " (" + (diasTurismo >= 0 ? "quedan " + diasTurismo + " días" : "venció hace " + Math.abs(diasTurismo) + " días") + ")\n" +
+            (clases ? "Inicio de clases elegido: " + fmt(clases) + "\n" : "") +
+            resumenClases +
+            "Solo vale para estudios superiores. Orientativo, no asesoría legal (RD 1155/2024).";
+
+          var btn = document.getElementById("copyBtn");
+          if (btn) {
+            btn.addEventListener("click", function () {
+              var msg = document.getElementById("copiedMsg");
+              function done() { if (msg) { msg.hidden = false; setTimeout(function () { msg.hidden = true; }, 2500); } }
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(lastSummary).then(done, function () { fallbackCopy(); done(); });
+              } else { fallbackCopy(); done(); }
+            });
+          }
+        }
+
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = lastSummary;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) { /* sin portapapeles */ }
+          document.body.removeChild(ta);
+        }
+
+        // Valores iniciales: hoy, para que el resultado se vea sin tocar nada.
+        var hoyISO = toISO(today());
+        entradaEl.value = hoyISO;
+        clasesEl.value = toISO(addMonths(today(), 3));
+
+        document.getElementById("cases").addEventListener("click", function (e) {
+          var btn = e.target.closest(".case-btn");
+          if (!btn) return;
+          casoActual = +btn.getAttribute("data-caso");
+          var btns = document.querySelectorAll(".case-btn");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute("aria-pressed", btns[i] === btn ? "true" : "false");
+          }
+          render();
+        });
+        entradaEl.addEventListener("change", render);
+        entradaEl.addEventListener("input", render);
+        clasesEl.addEventListener("change", render);
+        clasesEl.addEventListener("input", render);
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
